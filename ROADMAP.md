@@ -12,8 +12,8 @@
 
 Build a UPM package that turns a Unity scene into JSON and back
 again: a data model (`Layout.cs`), an Exporter, an Importer, and a
-full test set. The files this called for stand. The test set does not
-run as it stands: see `HANDOFF.md`.
+full test set. The files this called for stand. The test set runs
+since 2026-11-15: see `HANDOFF.md`.
 
 ### PHASE-02
 
