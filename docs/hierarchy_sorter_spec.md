@@ -505,9 +505,9 @@ Gives back `true` if `name` is the label of a floor container.
 Sorts `items` from the smallest **Z** to the largest, then from the smallest **X** to the largest. Then it gives back the new names, with `_1`, `_2`, ... at the end, one after the other.
 
 + In: a list of `(prefab_base_name, world_x, world_z)` for all the items in one container
-+ Out: the list of new names, in the sorted order
++ Out: the list of new names, group by group, each group in the sorted order
 + An empty list in → an empty list out (no crash)
-+ When one container has more than one base name, the numbers go on through the whole list
++ When one container has more than one base name, the numbers of each base name start from `_1`, and the names of one base name are kept in one run (5.1)
 
 ### 10.3 HierarchySorter Menu Entry
 
