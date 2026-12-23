@@ -1,8 +1,8 @@
-# Hierarchy Sorter Specification
+# Hierarchy Sorter: The Design
 
 > **Briko Editor Extension — Hierarchy Alignment Mode**
 >
-> Automatically reorganizes the Unity scene hierarchy by floor without moving any prefab in world space.
+> Puts the Unity scene hierarchy in order by floor, by itself, and moves no prefab in world space.
 
 ---
 
@@ -16,21 +16,21 @@
 
 | Section | Topic                           |
 | ------- | ------------------------------- |
-| 1       | Overview                        |
+| 1       | What It Is                      |
 | 2       | Floor Detection                 |
-| 3       | Block Assignment                |
-| 4       | Landing and Corridor Assignment |
-| 5       | Variant Renumbering             |
+| 3       | The Floor of a Block            |
+| 4       | The Floor of a Landing or Way   |
+| 5       | New Numbers for the Variants    |
 | 6       | Output Hierarchy                |
-| 7       | Exporter Compatibility          |
+| 7       | What the Exporter Has to Read   |
 | 8       | Algorithm Flow                  |
 | 9       | Failure Modes                   |
 
 ---
 
-## 1. Overview
+## 1. What It Is
 
-The Hierarchy Sorter is a Unity Editor tool that reorganizes scene GameObjects into a floor-based hierarchy. It operates **purely on the scene hierarchy** — no prefab world positions are modified.
+The Hierarchy Sorter is a Unity Editor tool that puts the GameObjects of a scene into a hierarchy made of floors. It works **on the scene hierarchy only**: the world position of a prefab is never changed.
 
 ```mermaid
 graph LR
@@ -45,15 +45,15 @@ graph LR
 
 ### 1.1 What It Does
 
-+ Groups Ground and Block prefabs under floor containers (`2F`, `1F`, `B1F`, ...)
-+ Renumbers variant suffixes within each floor (`_1`, `_2`, `_3`, ...)
-+ Leaves world positions, rotations, and scales untouched
++ Puts each Ground and Block prefab under a floor container (`2F`, `1F`, `B1F`, ...)
++ Gives the variants of each floor new numbers at the end of the name (`_1`, `_2`, `_3`, ...)
++ Does not change any world position, rotation, or scale
 
 ### 1.2 What It Does Not Do
 
 + Move any prefab in 3D space
-+ Modify prefab assets
-+ Change game logic or zone assignments
++ Change any prefab asset
++ Change the game logic, or what a zone does
 
 ### 1.3 Menu Entry
 
@@ -67,7 +67,7 @@ Tools > Briko > Sort Hierarchy by Floor
 
 ### 2.1 Floor Reference Grounds
 
-Only Ground prefabs with **X ≥ 5.0m and Z ≥ 5.0m** are used as floor anchors.
+Only a Ground prefab with **X ≥ 5.0m and Z ≥ 5.0m** is used as a floor anchor.
 
 ```mermaid
 flowchart TB
@@ -85,7 +85,7 @@ flowchart TB
 | ------------------- | ------------------ |
 | `10.0 × 0.5 × 10.0` | Floor anchor       |
 | `5.0 × 0.5 × 5.0`   | Floor anchor       |
-| `2.5 × 0.5 × 2.5`   | Landing / corridor |
+| `2.5 × 0.5 × 2.5`   | Landing or way     |
 
 ### 2.2 Surface Y Calculation
 
@@ -98,7 +98,7 @@ surface_Y = prefab_position_Y + (prefab_height / 2)
 
 ### 2.3 Floor Numbering
 
-Floor anchors are sorted by surface Y descending. The floor whose surface Y contains **Y = 0m** is assigned **1F**. Floors above are **2F, 3F, ...** and floors below are **B1F, B2F, ...**
+Every floor anchor is put in order by surface Y, from the top down. The floor whose surface Y has **Y = 0m** in it is **1F**. The floors over it are **2F, 3F, ...** and the floors under it are **B1F, B2F, ...**
 
 ```mermaid
 graph TB
@@ -121,7 +121,7 @@ graph TB
 
 ### 2.4 Travel Direction Detection
 
-Landing assignment depends on the level's travel direction, detected automatically from zone positions.
+The floor of a landing is based on the travel direction of the level. The tool reads that direction from the positions of the zones.
 
 ```mermaid
 flowchart LR
@@ -142,11 +142,11 @@ flowchart LR
 
 ---
 
-## 3. Block Assignment
+## 3. The Floor of a Block
 
-Each Block prefab is assigned to the floor whose surface Y is **within 1.4m below the block's position Y**.
+Each Block prefab goes to the floor whose surface Y is **not more than 1.4m under the position Y of the block**.
 
-The 1.4m threshold is derived from the character height (approx. 1.4m) — any block reachable from a floor surface belongs to that floor.
+The limit of 1.4m comes from the height of the character (about 1.4m): any block the character can get to from the surface of a floor is part of that floor.
 
 ```mermaid
 flowchart TB
@@ -167,9 +167,9 @@ flowchart TB
 
 ---
 
-## 4. Landing and Corridor Assignment
+## 4. The Floor of a Landing or Way
 
-Ground prefabs with X < 5.0m or Z < 5.0m (landings and corridors) are assigned based on travel direction.
+A Ground prefab with X < 5.0m or Z < 5.0m is a landing, or a narrow way between two places. Its floor is based on the travel direction.
 
 ```mermaid
 flowchart TB
@@ -189,9 +189,9 @@ flowchart TB
 
 ---
 
-## 5. Variant Renumbering
+## 5. New Numbers for the Variants
 
-After sorting, all prefabs within each floor container are renumbered **per prefab base_name** in **grouped order**. Groups appear contiguously — all instances of one type together, then all of the next type, and so on.
+After the sort, each prefab in a floor container gets a new number, **for each prefab `base_name`**, in **group order**. A group is kept in one run: every prefab of one type comes first, then every prefab of the next type, and so on.
 
 ```mermaid
 flowchart LR
@@ -208,7 +208,7 @@ flowchart LR
 
 ### 5.1 Group Order Rule
 
-The **order of groups** is determined by the first occurrence of each base_name in the globally Z/X-sorted list.
+The **order of the groups** is the order in which each `base_name` is first seen in the full list, sorted by Z and then by X.
 
 ```text
 Example — 1F blocks (global Z order):
@@ -234,12 +234,12 @@ Output (grouped):
   Block_1.0x1.0x1.0_Green_4        (z=30.75)
 ```
 
-### 5.2 Rationale
+### 5.2 The Reasons
 
-+ Each prefab type (base_name) is numbered independently starting from_1
-+ All instances of the same type appear contiguously in the Hierarchy
-+ Group order is deterministic: determined by the smallest Z of each type
-+ Designers can see all Ground_10, all Ground_5, all Ground_2.5 as separate blocks
++ Each prefab type (`base_name`) has its own numbers, starting from `_1`
++ Every prefab of the same type is in one run in the Hierarchy
++ The group order is the same every time: it comes from the smallest Z of each type
++ The designer sees all of `Ground_10`, all of `Ground_5`, and all of `Ground_2.5` as separate groups
 
 ### 5.3 Name Format
 
@@ -249,9 +249,9 @@ Output (grouped):
 Groups are output in first-appearance Z order. Within each group: Z asc → X asc.
 ```
 
-### 5.3 Game Logic Safety
+### 5.3 The Game Logic Is Safe
 
-Ground and Block objects carry no game logic. Events and triggers are handled exclusively by `vol_*` zone GameObjects under `Entity`. Renumbering Ground/Block variants never breaks game logic.
+Ground and Block objects have no game logic in them. Only the `vol_*` zone GameObjects under `Entity` take care of events and triggers. So a new number on a Ground or Block variant never breaks the game logic.
 
 ---
 
@@ -299,9 +299,9 @@ graph TB
 
 ---
 
-## 7. Exporter Compatibility
+## 7. What the Exporter Has to Read
 
-The Exporter must be updated to read the new hierarchy structure.
+The Exporter has to be changed so that it reads the new hierarchy structure.
 
 ### 7.1 Previous Structure (v1)
 
@@ -346,7 +346,7 @@ flowchart TB
     style Legacy fill:#fff9c4
 ```
 
-The Exporter retains legacy fallback support so unsorted scenes continue to export correctly.
+The Exporter still reads the old names too, so a scene that was never sorted goes out without error.
 
 ---
 
@@ -406,22 +406,22 @@ graph TB
 
 | Failure                          | Action                                     |
 | -------------------------------- | ------------------------------------------ |
-| No floor anchor found            | Log warning, abort                         |
-| `vol_spawn` / `vol_exit` missing | Log warning, default to descend            |
-| Block not assignable             | Log warning, assign to nearest floor below |
-| `Platform` root not found        | Log error, abort                           |
+| No floor anchor found            | Log warning, stop                          |
+| `vol_spawn` / `vol_exit` missing | Log warning, take the way down as the rule |
+| Block that fits no floor         | Log warning, use the nearest floor below   |
+| `Platform` root not found        | Log error, stop                            |
 
-Briko never crashes on data anomalies. Partial results with warnings are preferred over complete failure.
+Briko never crashes on strange data. A result with some parts missing, and a warning in the log, is better than no result at all.
 
 ---
 
-## 11. Idempotency (briko_5_4_3)
+## 11. The Same Result Every Time (briko_5_4_3)
 
-`Sort Hierarchy by Floor` must produce identical results when run multiple times on the same scene.
+`Sort Hierarchy by Floor` has to give the same result when it is run again and again on the same scene.
 
-### 11.1 Re-run Safety
+### 11.1 A Second Run Is Safe
 
-On re-run, `old_containers` captures existing floor containers (`1F`, `2F`, `B1F`, ...). These floor containers have non-zero `childCount` because they contain empty `grounds`/`blocks` structural children. The deletion check **must NOT use `childCount == 0`** — old containers are always destroyed unconditionally.
+On a second run, `old_containers` holds the floor containers that are there (`1F`, `2F`, `B1F`, ...). The `childCount` of these is not zero, because the empty `grounds` and `blocks` containers are still in them. So the check before a container is taken out **must NOT use `childCount == 0`**: the old containers are always taken out.
 
 ```mermaid
 flowchart TB
@@ -434,7 +434,7 @@ flowchart TB
     style Destroy fill:#ffcdd2
 ```
 
-The predicate for identifying structural containers (safe to destroy) is:
+The rule that says a container is part of the structure (so it is safe to take out) is:
 
 ```text
 IsStructuralContainer(name) =
@@ -445,19 +445,19 @@ IsStructuralContainer(name) =
 
 ### 11.2 Variant Sibling Order
 
-After `RenumberContainerChildren`, sibling indices must be updated so the Unity Hierarchy displays children in Z ascending → X ascending order (matching the variant number order).
+After `RenumberContainerChildren`, the sibling order has to be set again, so that the Unity Hierarchy shows the children from the smallest Z to the largest, then from the smallest X to the largest. This is the same order as the variant numbers.
 
-`SetSiblingIndex(i)` is called on each child after renaming so that:
+`SetSiblingIndex(i)` is called on each child after it gets its new name, so that:
 
-+ Child with `_1` appears first
-+ Child with `_2` appears second
-+ etc.
++ The child with `_1` comes first
++ The child with `_2` comes second
++ And so on, to the last child
 
-Validation: `IsVariantOrderValid(items_in_sibling_order)` checks that for each base_name, variants appear in ascending order starting from `_1`.
+The check: `IsVariantOrderValid(items_in_sibling_order)` looks at each `base_name`, and says if its variants go up one by one from `_1`.
 
 ---
 
-**End of specification.**
+**End of the first part.**
 
 ---
 
@@ -485,29 +485,29 @@ classDiagram
     HierarchySorter ..> FloorDetector : uses
 ```
 
-`FloorDetector` (pure, `Briko.Editor.Internal`) — all platform-independent logic.
-`HierarchySorter` (Unity Editor, `Briko.Editor`) — scene hierarchy operations only.
+`FloorDetector` (pure, `Briko.Editor.Internal`): all the logic that does not need Unity.  
+`HierarchySorter` (Unity Editor, `Briko.Editor`): the work on the scene hierarchy only.
 
 ### 10.2 New FloorDetector Methods
 
 #### IsFloorContainer(string name) → bool
 
-Returns `true` if `name` matches a floor container label.
+Gives back `true` if `name` is the label of a floor container.
 
-+ Above / at ground: regex `^\d+F$` → `"1F"`, `"2F"`, `"3F"` ...
-+ Below ground: regex `^B\d+F$` → `"B1F"`, `"B2F"` ...
-+ Case-sensitive: uppercase `F` only.
++ The ground floor, or over it: the pattern `^\d+F$` → `"1F"`, `"2F"`, `"3F"` ...
++ Under the ground floor: the pattern `^B\d+F$` → `"B1F"`, `"B2F"` ...
++ Only the upper case `F` fits; the lower case one does not.
 
-Used by `HierarchySorter` to distinguish floor containers from `grounds` / `blocks` / `Platform` when walking the post-sort hierarchy, and by `Exporter` (Task C) for the same purpose.
+`HierarchySorter` uses it to tell a floor container from `grounds`, `blocks` and `Platform` when it goes through the hierarchy after the sort. `Exporter` (Task C) uses it for the same reason.
 
 #### RenumberVariants(`List<(string base_name, float x, float z)>` items) → `List<string>`
 
-Sorts `items` by **Z ascending → X ascending**, then returns new names with sequential `_1`, `_2`, ... suffix.
+Sorts `items` from the smallest **Z** to the largest, then from the smallest **X** to the largest. Then it gives back the new names, with `_1`, `_2`, ... at the end, one after the other.
 
-+ Input: list of `(prefab_base_name, world_x, world_z)` for all items in one container
-+ Output: renamed list in sorted order
-+ Empty input → empty output (no crash)
-+ Mixed base names within one container are numbered sequentially across the whole list
++ In: a list of `(prefab_base_name, world_x, world_z)` for all the items in one container
++ Out: the list of new names, in the sorted order
++ An empty list in → an empty list out (no crash)
++ When one container has more than one base name, the numbers go on through the whole list
 
 ### 10.3 HierarchySorter Menu Entry
 
@@ -515,8 +515,8 @@ Sorts `items` by **Z ascending → X ascending**, then returns new names with se
 Tools > Briko > Sort Hierarchy by Floor
 ```
 
-Implemented as `[MenuItem]` in `Editor/HierarchySorter.cs`, namespace `Briko.Editor`.
+Made as `[MenuItem]` in `Editor/HierarchySorter.cs`, namespace `Briko.Editor`.
 
 ---
 
-**End of specification.**
+**End of this document.**

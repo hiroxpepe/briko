@@ -1022,7 +1022,7 @@ briko/
 │               └── RoundTripTests.cs
 └── docs/
     ├── briko_spec.md                     ← this document
-    └── development_plan_v1_detail_JP.md  ← implementation guide
+    └── briko_roadmap.md                  ← the plan, step by step
 ```
 
 ### 9.2 The Tests~ Convention
@@ -1552,7 +1552,7 @@ The following are clearly **not** Briko's responsibility:
 
 | Document                                | Purpose                                         |
 | --------------------------------------- | ----------------------------------------------- |
-| `docs/development_plan_v1_detail_JP.md` | Step-by-step v1 implementation guide (Japanese) |
+| `docs/briko_roadmap.md`                 | The plan, with the steps of the check by hand   |
 | `README.md`                             | User-facing introduction                        |
 | Germio plan (separate repository)       | Partner framework reference                     |
 

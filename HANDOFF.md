@@ -13,22 +13,20 @@ begins there.**
 
 ## Where things stand
 
-State on 2026-11-07, checked against the code.
+State on 2026-12-23, checked against the code.
 
 | # | Part | State |
 | --- | --- | --- |
 | 1 | The tool | `Editor/` holds the Scene-to-JSON round trip: `Layout.cs`, `Exporter.cs`, `Importer.cs`, `HierarchySorter.cs`, `ObjectVisibilityPanel.cs`, and the tools of `Internal/` |
 | 2 | The tests that run | 99 in `Tests~/ConventionTests`, all pass |
-| 3 | The tests that do not run | None is known. `Tests~/IntegrationTests/IntegrationTests.csproj` is in the repository since 2026-11-15. Its 99 tests (7 files) ran again on 2026-11-28, and all passed |
+| 3 | The tests that do not run | None is known. `Tests~/IntegrationTests/IntegrationTests.csproj` is in the repository since 2026-11-15. Its 99 tests (7 files) ran again on 2026-12-23, and all passed |
 | 4 | Tests behind the code | Done 2026-11-15: the names in `LayoutTests` and `FloorDetectorTests` now match the code. `target_duration_second` is the name of record (the design document, the level data and the test data were changed to it). The 30 tests ran and passed in a temporary project outside the repository. `HierarchySorterTests` (34 tests) and `ObjectVisibilityPanelTests` (21 tests) were not tried: the classes they test use Unity |
 | 5 | Phases | `PHASE-01` is in progress (the test set runs since 2026-11-15: `IntegrationTests` 99 and `ConventionTests` 99 pass); `PHASE-02` (the check by hand, in a real Unity) is in progress and needs the master |
-| 6 | Open work | `TASK-001` to `TASK-006` (the docs into Basic English, one file to a task), `TASK-007` (two lines of `README.md`), `TASK-008` (the draft words, on the word of the master) |
+| 6 | Open work | `TASK-008` (the draft words, on the word of the master). Every document passes the Basic English check since 2026-12-23 |
 
 ## Next move
 
-`PHASE-02` needs the master's own hand in a real Unity (see `docs/briko_roadmap.md` §6). `TASK-001` and `TASK-002`: the Basic English part is done
-(2026-11-15); three lines still point at the old file name `docs/development_plan_v1_detail_JP.md` (`docs/briko_spec.md` lines 1025 and 1555,
-`.github/copilot-instructions.md` line 299).
+`PHASE-02` needs the master's own hand in a real Unity (see `docs/briko_roadmap.md` §6).
 
 ## Giving a change to the master (the ask file)
 

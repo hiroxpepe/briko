@@ -34,7 +34,7 @@ task list.
 **Kept out of v1, on purpose** (left for a later version): a JSON
 Schema, a Validator, a way to pick a variant on its own, a link
 between music events and level shape, a README in two languages, a
-move to the `STUDIO-MeowToon` org, any edit to a Stemic scene, an
+move to the `STUDIO-MeowToon` group, any edit to a Stemic scene, an
 Inspector UI (v1 uses menu commands only), and a PlayMode/EditMode
 test for the Exporter or Importer (Stemic itself has none for its own
 `MonoBehaviour`-based classes, so Briko follows the same pattern).
@@ -94,12 +94,12 @@ graph TB
 
 The scene shape Briko reads and writes: a `Platform` branch (the
 grounds and blocks Briko cares about) and an `Entity` branch (holding
-only bare, named `zone_id` GameObjects; Briko does not touch
+only plain, named `zone_id` GameObjects; Briko does not touch
 `System`).
 
 **Choices settled for v1** (kept short; the full "why" for each sits
 in §7 below): a block's own floor is guessed from its own Y position,
-not read from the hierarchy; a zone is any bare GameObject under
+not read from the hierarchy; a zone is any plain GameObject under
 `Entity` whose name fits `^vol_[a-z0-9_]+$`; Briko never fixes a scene
 on its own, and never touches a material or a scale.
 
@@ -157,7 +157,7 @@ change the pattern or the logic to match it.
 ### Task 6 — check that an LLM can build a Level 2
 
 1. Show `level_01_export.json` to an LLM (Claude or ChatGPT), with a
-   prompt asking for a Level 2 shaped like it, a little harder, with
+   prompt asking for a Level 2 like it in shape, a little harder, with
    the same JSON shape, positions on the 0.5 grid, a rotation of only
    0/90/180/270, prefab names and their own variant numbers taken
    only from what Level 1 already uses, a prefab count within ±20%,
@@ -184,7 +184,7 @@ to JSON, JSON to scene, JSON out to an LLM and back) truly works.
   real hierarchy groups blocks with no floor marking of their own,
   and the real grid's own ground depth (0.5m) plus block height
   (1-2.5m) puts 3m at a natural line between the two floors.
-+ **A zone** is any bare GameObject under `Entity` whose name fits
++ **A zone** is any plain GameObject under `Entity` whose name fits
   `^vol_[a-z0-9_]+$`; whether it carries a Collider is not checked.
 + **Newtonsoft.Json**, at close major versions on both sides (Unity's
   own UPM package build on 13.x; the .NET 9 test side on 13.0.3
@@ -199,6 +199,6 @@ to JSON, JSON to scene, JSON out to an LLM and back) truly works.
   carry no `Germio` word inside a class name either — the namespace
   alone carries that sense.
 
-A later version might swap the Y-guess for a real `blocks_1f` /
-`blocks_2f` split in the hierarchy, or add a marker component in
+A later version might put, in place of the Y-guess, a real `blocks_1f` /
+`blocks_2f` split in the hierarchy, or a component in
 place of the `vol_` name pattern; neither is needed for v1.

@@ -296,7 +296,7 @@ This split is written down in the `zone_id` contract. Breaking it breaks the abi
 
 + **`README.md`**: High-level vision, quick start, JSON examples
 + **docs/briko_plan.md**: Design reason (the "why")
-+ **docs/development_plan_v1_detail_JP.md**: Implementation details and task list
++ **docs/briko_roadmap.md**: The plan, with the steps of the check by hand
 + **Germio repo**: Sibling tool; Briko has one-way need but never imports Germio code in v1
 
 ---

@@ -6,44 +6,44 @@ change in as a commit.
 
 <!-- format: v1 | fields: status, id, title, phase -->
 
-+ [ ] TASK-001 [PHASE-XX]: Put the main design paper into Basic English
-+ [ ] TASK-002 [PHASE-XX]: Put the guide for the code helper into Basic English
-+ [ ] TASK-003 [PHASE-XX]: Put the paper on the order of the scene into Basic English
-+ [ ] TASK-004 [PHASE-XX]: Put the paper on what is seen into Basic English
-+ [ ] TASK-005 [PHASE-XX]: Put the notes on the coding rules into Basic English
-+ [ ] TASK-006 [PHASE-XX]: Put the long roadmap into Basic English
-+ [ ] TASK-007 [PHASE-XX]: Point two lines of the first page at the right roadmap file
++ [x] TASK-001 [PHASE-XX]: Put the main design paper into Basic English
++ [x] TASK-002 [PHASE-XX]: Put the guide for the code helper into Basic English
++ [x] TASK-003 [PHASE-XX]: Put the paper on the order of the scene into Basic English
++ [x] TASK-004 [PHASE-XX]: Put the paper on what is seen into Basic English
++ [x] TASK-005 [PHASE-XX]: Put the notes on the coding rules into Basic English
++ [x] TASK-006 [PHASE-XX]: Put the long roadmap into Basic English
++ [x] TASK-007 [PHASE-XX]: Point two lines of the first page at the right roadmap file
 + [ ] TASK-008 [PHASE-XX]: Move the technical words out of the draft list, on the word of the master
 
 ## Detail
 
 ### TASK-001
 
-Cut out of the old TASK-001 on 2026-11-14, one file to a task, so that each one is 8 hours or less. `docs/briko_spec.md` had 153 words not allowed by the Basic English check (counted 2026-11-14). The check gives no error on it since 2026-11-15 (checked again 2026-11-28); what is left is the lines named below. The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. Lines 1025 and 1555 still point at the old file name `docs/development_plan_v1_detail_JP.md`; point them at `docs/briko_roadmap.md` in the same pass. **Done, once**: `tools/basic_english_cli.js` gives no error on the file, and the commit hook takes it.
+`docs/briko_spec.md` passes the Basic English check, and its two lines on the old roadmap file name `docs/briko_roadmap.md`. Done on 2026-12-23, with no new word in `draft_words.md`.
 
 ### TASK-002
 
-Cut out of the old TASK-001 on 2026-11-14, one file to a task, so that each one is 8 hours or less. `.github/copilot-instructions.md` had 77 words not allowed by the Basic English check (counted 2026-11-14). The check gives no error on it since 2026-11-15 (checked again 2026-11-28); what is left is the line named below. The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. Line 299 still points at the old file name `docs/development_plan_v1_detail_JP.md`; point it at `docs/briko_roadmap.md` in the same pass. **Done, once**: `tools/basic_english_cli.js` gives no error on the file, and the commit hook takes it.
+`.github/copilot-instructions.md` passes the Basic English check, and its line on the old roadmap file names `docs/briko_roadmap.md`. Done on 2026-12-23, with no new word in `draft_words.md`.
 
 ### TASK-003
 
-Cut out of the old TASK-001 on 2026-11-14, one file to a task, so that each one is 8 hours or less. `docs/hierarchy_sorter_spec.md` has 52 words not allowed by the Basic English check (counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. **Done, once**: `tools/basic_english_cli.js` gives no error on the file, and the commit hook takes it.
+`docs/hierarchy_sorter_spec.md` passes the Basic English check. Done on 2026-12-23, with no new word in `draft_words.md`.
 
 ### TASK-004
 
-Cut out of the old TASK-001 on 2026-11-14, one file to a task, so that each one is 8 hours or less. `docs/object_visibility_spec.md` has 28 words not allowed by the Basic English check (counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. **Done, once**: `tools/basic_english_cli.js` gives no error on the file, and the commit hook takes it.
+`docs/object_visibility_spec.md` passes the Basic English check. Done on 2026-12-23, with no new word in `draft_words.md`.
 
 ### TASK-005
 
-Cut out of the old TASK-001 on 2026-11-14, one file to a task, so that each one is 8 hours or less. `docs/HANDOFF_coding_standard_rollout.md` has 16 words not allowed by the Basic English check (counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. **Done, once**: `tools/basic_english_cli.js` gives no error on the file, and the commit hook takes it.
+`docs/HANDOFF_coding_standard_rollout.md` passes the Basic English check. It said that the work was not done, and it was: the note now keeps only what still holds. Done on 2026-12-23, with no new word in `draft_words.md`.
 
 ### TASK-006
 
-Cut out of the old TASK-001 on 2026-11-14, one file to a task, so that each one is 8 hours or less. `docs/briko_roadmap.md` has 5 words not allowed by the Basic English check (counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. **Done, once**: `tools/basic_english_cli.js` gives no error on the file, and the commit hook takes it.
+`docs/briko_roadmap.md` passes the Basic English check. Done on 2026-12-23, with no new word in `draft_words.md`.
 
 ### TASK-007
 
-Cut out of the old TASK-001 on 2026-11-14, one file to a task, so that each one is 8 hours or less. `README.md` passes the Basic English check, but its lines 344 and 513 still point at the old file name `docs/development_plan_v1_detail_JP.md`, which no longer holds that document; the real one is `docs/briko_roadmap.md`. **Done, once**: both lines point at `docs/briko_roadmap.md`, and the commit hook takes the file.
+`README.md` names `docs/briko_roadmap.md` in its two places. This was so before 2026-12-23; the task was still open.
 
 ### TASK-008
 

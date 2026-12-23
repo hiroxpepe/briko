@@ -1,8 +1,8 @@
-# Object Visibility UI Specification
+# Object Visibility UI: The Design
 
 > **Briko Editor Extension — Object Visibility Panel**
 >
-> A persistent Unity Editor window for toggling visibility by object type and displaying per-type counts during level design.
+> A Unity Editor window that stays open. It shows or hides objects by type, and gives the count of each type, while a level is being made.
 
 ---
 
@@ -16,20 +16,20 @@
 
 | Section | Topic                              |
 | ------- | ---------------------------------- |
-| 1       | Overview                           |
+| 1       | What It Is                         |
 | 2       | UI Layout                          |
-| 3       | Visibility Toggle Behavior         |
+| 3       | How Show and Hide Work             |
 | 4       | Count Display                      |
 | 5       | Scene Scanning                     |
-| 6       | Independence from Hierarchy Sorter |
+| 6       | No Need for the Hierarchy Sorter   |
 | 7       | Algorithm Flow                     |
 | 8       | Failure Modes                      |
 
 ---
 
-## 1. Overview
+## 1. What It Is
 
-The Object Visibility Panel is a persistent **EditorWindow** that allows the level designer to show or hide object types independently, and see counts at a glance.
+The Object Visibility Panel is an **EditorWindow** that stays open. The level designer uses it to show or hide each object type by itself, and to see the counts with one look.
 
 ```mermaid
 graph LR
@@ -53,9 +53,9 @@ Tools > Briko > Object Visibility
 
 ### 1.2 Window Behavior
 
-+ Dockable, persistent across play mode
-+ Auto-refreshes counts when scene changes
-+ Independent of Hierarchy Sorter — works before and after sorting
++ Can be fixed to a side of the Editor, and stays open in play mode
++ Counts again by itself when the scene changes
++ Has no need for the Hierarchy Sorter: it works before the sort and after it
 
 ---
 
@@ -87,7 +87,7 @@ Each object type has one row:
 | Type label  | `Ground` / `Block` / `Zone` / future types |
 | Count       | Number of instances currently in scene     |
 | Show button | Sets all containers of this type active    |
-| Hide button | Sets all containers of this type inactive  |
+| Hide button | Sets all containers of this type not active|
 
 ### 2.2 Global Controls
 
@@ -95,13 +95,13 @@ Each object type has one row:
 | ---------- | -------------------------------- |
 | `Show All` | Shows all object types           |
 | `Hide All` | Hides all object types           |
-| `Refresh`  | Rescans scene and updates counts |
+| `Refresh`  | Reads the scene and counts again |
 
 ---
 
-## 3. Visibility Toggle Behavior
+## 3. How Show and Hide Work
 
-Toggling operates on **container GameObjects**, not individual prefab instances. This keeps the operation O(1) regardless of how many prefabs are inside.
+Show and Hide act on the **container GameObjects**, and not on each prefab in them. So the work is O(1): it is the same however many of them are in a container.
 
 ```mermaid
 flowchart LR
@@ -118,7 +118,7 @@ flowchart LR
 
 ### 3.1 Container Search Strategy
 
-The panel searches for containers by **name pattern**, compatible with both pre-sort and post-sort structures:
+The panel looks for a container by its **name pattern**. The pattern takes the names from before the sort and the names from after it:
 
 ```mermaid
 flowchart TB
@@ -142,13 +142,13 @@ flowchart TB
 
 ### 3.2 Zone Visibility
 
-Zone GameObjects (`vol_*`) live under `Entity`, not `Platform`. The panel searches `Entity` children for `vol_*` pattern and toggles them individually.
+The zone GameObjects (`vol_*`) are under `Entity`, and not under `Platform`. The panel looks for the `vol_*` pattern in the children of `Entity`, and shows or hides them one by one.
 
 ---
 
 ## 4. Count Display
 
-Counts reflect the **total number of prefab instances** of each type currently in the scene, regardless of visibility state.
+A count is the **full number of prefab objects** of that type in the scene, shown or hidden.
 
 ```mermaid
 graph LR
@@ -167,9 +167,9 @@ graph LR
 
 ### 4.1 Count Rules
 
-+ Count includes **hidden** objects (visibility state does not affect count)
-+ Count updates on `Refresh` or when `EditorSceneManager.sceneChanged` fires
-+ Future object types (Enemy, Trap, etc.) are detected by kind prefix from prefab name
++ The count has the **hidden** objects in it (to hide an object does not change the count)
++ The count is made again on `Refresh`, or when `EditorSceneManager.sceneChanged` fires
++ An object type of a later time (Enemy, Trap, and so on) is seen from the kind at the start of the prefab name
 
 ---
 
@@ -199,7 +199,7 @@ flowchart TB
 
 ### 5.1 Type Detection from Prefab Name
 
-Object type is determined from the **Kind** segment of the prefab name (first segment before dimensions):
+The object type comes from the **Kind** part of the prefab name (the first part, before the dimensions):
 
 ```text
 Ground_10.0x0.5x10.0_Green_1  →  Kind = Ground
@@ -207,13 +207,13 @@ Block_1.0x1.0x1.0_Blue_2      →  Kind = Block
 Enemy_1.0x2.0x1.0_Red_1       →  Kind = Enemy
 ```
 
-New kinds are auto-detected and appear as new rows in the panel without code changes.
+A new kind is seen by the panel without help, and gets a new row with no change to the code.
 
 ---
 
-## 6. Independence from Hierarchy Sorter
+## 6. No Need for the Hierarchy Sorter
 
-The Visibility Panel works correctly with **both** pre-sort and post-sort scene structures.
+The Visibility Panel works well with **the two** scene structures: the one before the sort and the one after it.
 
 ```mermaid
 graph TB
@@ -297,13 +297,13 @@ graph TB
 
 | Failure                   | Action                              |
 | ------------------------- | ----------------------------------- |
-| `Platform` root not found | Show warning, disable toggles       |
+| `Platform` root not found | Show warning, turn the buttons off  |
 | No containers found       | Show count = 0, buttons available   |
-| Scene change not detected | Manual `Refresh` button as fallback |
+| Scene change not detected | Press the `Refresh` button by hand  |
 
 ---
 
-**End of specification.**
+**End of the first part.**
 
 ---
 
@@ -338,9 +338,9 @@ classDiagram
 
 ### 9.2 New Pure Methods
 
-#### PrefabNameParser.ParseKind(string name) → string?
+#### `PrefabNameParser.ParseKind(string name) → string?`
 
-Extracts the **Kind** prefix from a prefab name — the segment before the dimension part.
+Takes the **Kind** from the start of a prefab name: the part before the dimensions.
 
 ```text
 Ground_10.0x0.5x10.0_Green_1  →  "Ground"
@@ -348,25 +348,25 @@ Block_1.0x1.0x1.0_Plain_Green_3  →  "Block"
 Enemy_1.0x2.0x1.0_Red_2  →  "Enemy"
 ```
 
-Regex: `^([^_]+)_[\d.]+x[\d.]+x[\d.]+`. Returns `null` if no dimension segment found.
+The pattern: `^([^_]+)_[\d.]+x[\d.]+x[\d.]+`. It gives back `null` if the name has no dimensions.
 
-#### FloorDetector.IsGroundsContainer(string name) → bool
+#### `FloorDetector.IsGroundsContainer(string name) → bool`
 
-Returns `true` if the container name matches the grounds pattern (both pre-sort and post-sort):
+Gives back `true` if the container name fits the pattern of the grounds (before the sort or after it):
 
-+ `"grounds"` (exact — post-sort)
-+ `"grounds_*"` (prefix — pre-sort, e.g. `"grounds_1f"`, `"grounds_2f"`)
++ `"grounds"` (the full name, after the sort)
++ `"grounds_*"` (the start of the name, before the sort, such as `"grounds_1f"` and `"grounds_2f"`)
 
-#### FloorDetector.IsBlocksContainer(string name) → bool
+#### `FloorDetector.IsBlocksContainer(string name) → bool`
 
-Returns `true` if the container name matches the blocks pattern:
+Gives back `true` if the container name fits the pattern of the blocks:
 
-+ `"blocks"` (exact — post-sort)
-+ `"blocks_*"` (prefix — pre-sort, e.g. `"blocks_plain"`, `"blocks_basic"`)
++ `"blocks"` (the full name, after the sort)
++ `"blocks_*"` (the start of the name, before the sort, such as `"blocks_plain"` and `"blocks_basic"`)
 
 ### 9.3 TDD Test Cases
 
-#### PrefabNameParser.ParseKind (7 tests)
+#### `PrefabNameParser.ParseKind` (7 tests)
 
 | Test                                       | Input                                  | Expected      | Note                            |
 | ------------------------------------------ | -------------------------------------- | ------------- | ------------------------------- |
@@ -374,33 +374,33 @@ Returns `true` if the container name matches the blocks pattern:
 | `ParseKind_BlockName_ReturnsBlock`         | `"Block_1.0x1.0x1.0_Plain_Green_3"`    | `"Block"`     |                                 |
 | `ParseKind_EnemyName_ReturnsEnemy`         | `"Enemy_1.0x2.0x1.0_Red_2"`            | `"Enemy"`     | future type                     |
 | `ParseKind_BipyramidName_ReturnsBipyramid` | `"Bipyramid_0.5x1.0x0.5_Plain_Blue_1"` | `"Bipyramid"` |                                 |
-| `ParseKind_InvalidName_ReturnsNull`        | `"Ground_invalid"`                     | `null`        | no dimension segment            |
-| `ParseKind_ZoneName_ReturnsNull`           | `"vol_spawn"`                          | `null`        | ← zones must NOT become UI rows |
+| `ParseKind_InvalidName_ReturnsNull`        | `"Ground_invalid"`                     | `null`        | no dimensions in the name       |
+| `ParseKind_ZoneName_ReturnsNull`           | `"vol_spawn"`                          | `null`        | a zone must NOT get a UI row    |
 | `ParseKind_EmptyString_ReturnsNull`        | `""`                                   | `null`        | edge case                       |
 
-#### FloorDetector.IsGroundsContainer (7 tests)
+#### `FloorDetector.IsGroundsContainer` (7 tests)
 
 | Test                                          | Input          | Expected | Note                      |
 | --------------------------------------------- | -------------- | -------- | ------------------------- |
-| `IsGroundsContainer_Grounds_ReturnsTrue`      | `"grounds"`    | `true`   | post-sort                 |
-| `IsGroundsContainer_Grounds1f_ReturnsTrue`    | `"grounds_1f"` | `true`   | pre-sort                  |
-| `IsGroundsContainer_Grounds2f_ReturnsTrue`    | `"grounds_2f"` | `true`   | pre-sort                  |
+| `IsGroundsContainer_Grounds_ReturnsTrue`      | `"grounds"`    | `true`   | after the sort            |
+| `IsGroundsContainer_Grounds1f_ReturnsTrue`    | `"grounds_1f"` | `true`   | before the sort           |
+| `IsGroundsContainer_Grounds2f_ReturnsTrue`    | `"grounds_2f"` | `true`   | before the sort           |
 | `IsGroundsContainer_Blocks_ReturnsFalse`      | `"blocks"`     | `false`  |                           |
 | `IsGroundsContainer_FloorLabel_ReturnsFalse`  | `"1F"`         | `false`  |                           |
-| `IsGroundsContainer_UppercaseG_ReturnsFalse`  | `"Grounds"`    | `false`  | ← spec is lowercase only  |
-| `IsGroundsContainer_NoSeparator_ReturnsFalse` | `"groundsX"`   | `false`  | ← no underscore separator |
+| `IsGroundsContainer_UppercaseG_ReturnsFalse`  | `"Grounds"`    | `false`  | only the lower case fits  |
+| `IsGroundsContainer_NoSeparator_ReturnsFalse` | `"groundsX"`   | `false`  | no `_` after the name     |
 
-#### FloorDetector.IsBlocksContainer (7 tests)
+#### `FloorDetector.IsBlocksContainer` (7 tests)
 
 | Test                                         | Input            | Expected | Note                      |
 | -------------------------------------------- | ---------------- | -------- | ------------------------- |
-| `IsBlocksContainer_Blocks_ReturnsTrue`       | `"blocks"`       | `true`   | post-sort                 |
-| `IsBlocksContainer_BlocksPlain_ReturnsTrue`  | `"blocks_plain"` | `true`   | pre-sort                  |
-| `IsBlocksContainer_BlocksBasic_ReturnsTrue`  | `"blocks_basic"` | `true`   | pre-sort                  |
+| `IsBlocksContainer_Blocks_ReturnsTrue`       | `"blocks"`       | `true`   | after the sort            |
+| `IsBlocksContainer_BlocksPlain_ReturnsTrue`  | `"blocks_plain"` | `true`   | before the sort           |
+| `IsBlocksContainer_BlocksBasic_ReturnsTrue`  | `"blocks_basic"` | `true`   | before the sort           |
 | `IsBlocksContainer_Grounds_ReturnsFalse`     | `"grounds"`      | `false`  |                           |
 | `IsBlocksContainer_FloorLabel_ReturnsFalse`  | `"1F"`           | `false`  |                           |
-| `IsBlocksContainer_UppercaseB_ReturnsFalse`  | `"Blocks"`       | `false`  | ← spec is lowercase only  |
-| `IsBlocksContainer_NoSeparator_ReturnsFalse` | `"blocksX"`      | `false`  | ← no underscore separator |
+| `IsBlocksContainer_UppercaseB_ReturnsFalse`  | `"Blocks"`       | `false`  | only the lower case fits  |
+| `IsBlocksContainer_NoSeparator_ReturnsFalse` | `"blocksX"`      | `false`  | no `_` after the name     |
 
 ### 9.4 Files Added (briko_5_4_1)
 
@@ -409,7 +409,7 @@ Returns `true` if the container name matches the blocks pattern:
 | `ObjectVisibilityPanelTests.cs` | `Tests~/IntegrationTests/Scripts/Internal/ObjectVisibilityPanelTests.cs` | NUnit RED→GREEN tests                                    |
 | `ObjectVisibilityPanel.cs`      | `Editor/ObjectVisibilityPanel.cs`                                        | Unity EditorWindow (`Tools > Briko > Object Visibility`) |
 
-`IntegrationTests.csproj` addition:
+`IntegrationTests.csproj` has one new line:
 
 ```xml
 <Compile Include="Scripts\Internal\ObjectVisibilityPanelTests.cs" />
@@ -417,4 +417,4 @@ Returns `true` if the container name matches the blocks pattern:
 
 ---
 
-**End of specification.**
+**End of this document.**
