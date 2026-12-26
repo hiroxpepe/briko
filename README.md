@@ -464,6 +464,7 @@ flowchart TB
 + [`docs/briko_spec.md`](docs/briko_spec.md): the design itself, the why
 + [`docs/briko_roadmap.md`](docs/briko_roadmap.md): the plan, with the steps of the check by hand
 + [`docs/hierarchy_sorter_spec.md`](docs/hierarchy_sorter_spec.md): the Sort Hierarchy by Floor mode
++ [`docs/level_parts.md`](docs/level_parts.md): the fixed parts of a level, and their sizes
 + [`docs/object_visibility_spec.md`](docs/object_visibility_spec.md): the Object Visibility window
 + [`ROADMAP.md`](ROADMAP.md) and [`TASKLIST.md`](TASKLIST.md): the phases and the open work
 + [`HANDOFF.md`](HANDOFF.md): where things stand now
