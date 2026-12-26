@@ -38,7 +38,7 @@ The three numbers are the size in meters: x, then y (up), then z. A label for th
 
 ## 3. Floor plates
 
-1. All the ground that a body walks on is made of floor plates or blocks. Rock and earth are there to be seen. They are not walked on, and not climbed.
+1. All the ground that a body walks on is made of floor plates or blocks. High rock is made of walls, with floor plates over them: 3 m and 0.5 m at a time. It is not climbed, and it is empty in the middle.
 2. A floor plate has four equal sides. There is no long plate.
 3. The side of a plate is climbed, the same as in Stemic.
 
@@ -48,6 +48,8 @@ The three numbers are the size in meters: x, then y (up), then z. A label for th
 
 1. A block is a step, a place to put the foot, or a thing to push or to take to another place.
 2. A wall that has to be climbed is made of blocks, one on top of the other. So the player sees from the part itself if it is climbed or not.
+3. A block may be made to break, by a shot or by a bomb. No other part breaks, so the frame of a level is always there. A block that breaks looks different from one that does not.
+4. Something may be behind a block that breaks: a room, a way through, or a thing to take. That too is made of the parts in this list.
 
 ---
 
