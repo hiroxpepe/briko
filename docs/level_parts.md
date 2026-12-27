@@ -65,7 +65,7 @@ The three numbers are the size in meters: x, then y (up), then z. A label for th
 5. A wall is not climbed.
 6. The top and the foot of a wall are in one line with the edges of the plates over it and under it.
 7. A wall stands on a floor plate, and that plate goes on to the floor before the wall. So there is no gap at its foot. For this, high ground goes up by 3.5 m at a time: a wall of 3 m and a plate of 0.5 m. A lower step is made of blocks that stand on the floor.
-8. A wall that looks like the blocks, such as rock, goes in at its middle: 0.25 m deep, with a flat slope of 0.5 m at its top and at its foot. A smooth wall stays flat. The size in the name and the box that a body runs into are the same for the two.
+8. A wall that looks like the blocks, such as rock, goes in at its middle: 0.25 m deep, with a flat slope of 0.75 m at its top and at its foot. There is nothing on it that a hand is able to hold, so one sees that it is not climbed. A smooth wall stays flat. The size in the name and the box that a body runs into are the same for the two.
 9. Walls that go in have two parts of their own for a corner, `CornerOut` and `CornerIn`, so that the face goes on round it. The face of a wall and of a corner looks to the south when the turn is 0. `CornerOut` looks to the south and to the east. `CornerIn` is open to the south and to the west.
 10. The wall of 1.5 m is only for walls that go in: rock that is 2.5 m wide is a corner, a wall of 1.5 m and a corner.
 11. Smooth walls have no corner part. One wall takes the corner, and the other one ends at it.
