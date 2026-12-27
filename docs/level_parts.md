@@ -60,6 +60,7 @@ The three numbers are the size in meters: x, then y (up), then z. A label for th
 3. The wall of 2 m is for a corner: 2 m and the 0.5 m of the other wall make 2.5 m.
 4. The wall of 1 m is for what is left over.
 5. A wall is not climbed.
+6. A wall under a floor plate is 0.25 m behind the edge of the plate. So the plate is seen to lie on the wall, and the edge that a hand gets hold of is seen from far away.
 
 ---
 
