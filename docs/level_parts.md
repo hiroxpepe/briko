@@ -20,6 +20,9 @@
 | 8 | `Wall_2.0x3.0x0.5` | wall | no |
 | 9 | `Wall_1.0x3.0x0.5` | wall | no |
 | 10 | `Pillar_0.5x3.0x0.5` | `Pillar` | no |
+| 11 | `Wall_1.5x3.0x0.5` | wall that goes in | no |
+| 12 | `CornerOut_0.5x3.0x0.5` | corner that goes out | no |
+| 13 | `CornerIn_0.5x3.0x0.5` | corner that goes in | no |
 
 The three numbers are the size in meters: x, then y (up), then z. A label for the look comes after them, as in `Ground_5.0x0.5x5.0_Green`.
 
@@ -60,8 +63,13 @@ The three numbers are the size in meters: x, then y (up), then z. A label for th
 3. The wall of 2 m is for a corner: 2 m and the 0.5 m of the other wall make 2.5 m.
 4. The wall of 1 m is for what is left over.
 5. A wall is not climbed.
-6. A wall under a floor plate is 0.25 m behind the edge of the plate. So the plate is seen to lie on the wall, and the edge that a hand gets hold of is seen from far away.
+6. The top and the foot of a wall are in one line with the edges of the plates over it and under it.
 7. A wall stands on a floor plate, and that plate goes on to the floor before the wall. So there is no gap at its foot. For this, high ground goes up by 3.5 m at a time: a wall of 3 m and a plate of 0.5 m. A lower step is made of blocks that stand on the floor.
+8. A wall that looks like the blocks, such as rock, goes in at its middle: 0.25 m deep, with a flat slope of 0.5 m at its top and at its foot. A smooth wall stays flat. The size in the name and the box that a body runs into are the same for the two.
+9. Walls that go in have two parts of their own for a corner, `CornerOut` and `CornerIn`, so that the face goes on round it. The face of a wall and of a corner looks to the south when the turn is 0. `CornerOut` looks to the south and to the east. `CornerIn` is open to the south and to the west.
+10. The wall of 1.5 m is only for walls that go in: rock that is 2.5 m wide is a corner, a wall of 1.5 m and a corner.
+11. Smooth walls have no corner part. One wall takes the corner, and the other one ends at it.
+12. A heap of blocks beside a high plate is as high as the foot of that plate, 3 m, so that a body gets up to it.
 
 ---
 
@@ -86,5 +94,5 @@ The three numbers are the size in meters: x, then y (up), then z. A label for th
 
 ## 8. What is not done yet
 
-1. The parts 1 to 6 are in Stemic as models. The walls and the `Pillar` have no model yet.
+1. The parts 1 to 6 are in Stemic as models. The others are made in Tropika by code, in `PartForm.cs`.
 2. `FloorDetector.cs` takes the top of a plate for 0.25 m over its point. In the models it is 0.5 m. This has to be put right.
