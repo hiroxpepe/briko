@@ -3,6 +3,7 @@
 
 #nullable enable
 
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -44,41 +45,7 @@ namespace Briko.Editor {
             entity_go.transform.SetParent(level_root.transform);
             BrikoLog.Write(message: $"[Briko] Hierarchy built: Level > System / Platform / Entity");
 
-            // Dump all prefab names once for diagnostics
-            string[] all_guids = AssetDatabase.FindAssets("t:Prefab");
-            BrikoLog.Write(message: $"[Briko] Total prefabs in project: {all_guids.Length}");
-            foreach (string asset_guid in all_guids) {
-                BrikoLog.Write(message: $"[Briko] available prefab: {Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(asset_guid))}");
-            }
-
-            foreach (Platform platform in layout.platforms) {
-                BrikoLog.Write(message: $"[Briko] Processing platform: floor={platform.floor} grounds={platform.grounds.Count} blocks={platform.blocks.Count} zones={platform.zones.Count}");
-
-                string grounds_name = $"grounds_{platform.floor}";
-                GameObject grounds_go = getOrCreateChild(
-                    parent: platform_go.transform,
-                    child_name: grounds_name);
-                BrikoLog.Write(message: $"[Briko] Container created: {grounds_name}");
-
-                foreach (Item item in platform.grounds) {
-                    placeItem(item: item, parent: grounds_go.transform, all_guids: all_guids);
-                }
-
-                if (platform.blocks.Count > 0) {
-                    GameObject blocks_go = getOrCreateChild(
-                        parent: platform_go.transform,
-                        child_name: "blocks_plain");
-                    BrikoLog.Write(message: $"[Briko] Container created: blocks_plain");
-
-                    foreach (Item item in platform.blocks) {
-                        placeItem(item: item, parent: blocks_go.transform, all_guids: all_guids);
-                    }
-                }
-
-                foreach (Zone zone in platform.zones) {
-                    placeZone(zone: zone, parent: entity_go.transform);
-                }
-            }
+            Build(layout: layout, platform_parent: platform_go.transform, entity_parent: entity_go.transform);
 
             string directory = Path.GetDirectoryName(scene_path) ?? "";
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory)) {
@@ -91,6 +58,42 @@ namespace Briko.Editor {
             BrikoLog.Write(message: $"[Briko] ImportToNewScene complete.");
         }
 
+        /// <summary>
+        /// Puts all parts of <paramref name="layout"/> under <paramref name="platform_parent"/> and all zones under
+        /// <paramref name="entity_parent"/>, in the scene that is open. Nothing is saved.
+        /// </summary>
+        /// <returns>The names of the prefabs that were not found.</returns>
+        /// <author>h.adachi (STUDIO MeowToon)</author>
+        public static List<string> Build(Root layout, Transform platform_parent, Transform entity_parent) {
+            List<string> lost = new();
+            // Dump all prefab names once for diagnostics
+            string[] all_guids = AssetDatabase.FindAssets("t:Prefab");
+            BrikoLog.Write(message: $"[Briko] Total prefabs in project: {all_guids.Length}");
+            foreach (string asset_guid in all_guids) {
+                BrikoLog.Write(message: $"[Briko] available prefab: {Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(asset_guid))}");
+            }
+
+            foreach (Platform platform in layout.platforms) {
+                BrikoLog.Write(message: $"[Briko] Processing platform: floor={platform.floor} grounds={platform.grounds.Count} blocks={platform.blocks.Count} walls={platform.walls.Count} posts={platform.posts.Count} zones={platform.zones.Count}");
+
+                foreach ((string name, List<Item> items) in PartContainers.Of(platform: platform)) {
+                    GameObject container = getOrCreateChild(parent: platform_parent, child_name: name);
+                    BrikoLog.Write(message: $"[Briko] Container created: {name}");
+
+                    foreach (Item item in items) {
+                        if (!placeItem(item: item, parent: container.transform, all_guids: all_guids) && !lost.Contains(item.prefab)) {
+                            lost.Add(item.prefab);
+                        }
+                    }
+                }
+
+                foreach (Zone zone in platform.zones) {
+                    placeZone(zone: zone, parent: entity_parent);
+                }
+            }
+            return lost;
+        }
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private static Methods [verb]
 
@@ -98,8 +101,9 @@ namespace Briko.Editor {
         /// Instantiates a prefab for <paramref name="item"/> under <paramref name="parent"/>.
         /// Logs a warning and skips if the prefab is not found.
         /// </summary>
+        /// <returns>False when it was skipped.</returns>
         /// <author>h.adachi (STUDIO MeowToon)</author>
-        static void placeItem(Item item, Transform parent, string[] all_guids) {
+        static bool placeItem(Item item, Transform parent, string[] all_guids) {
             string prefab_name = item.prefab;
             BrikoLog.Write(message: $"[Briko] placeItem: searching prefab_name={prefab_name}");
 
@@ -116,13 +120,13 @@ namespace Briko.Editor {
 
             if (asset_path == null) {
                 BrikoLog.Write(message: $"[Briko] placeItem: NOT FOUND prefab_name={prefab_name} (skipped)");
-                return;
+                return false;
             }
 
             GameObject? prefab = AssetDatabase.LoadAssetAtPath<GameObject>(asset_path);
             if (prefab == null) {
                 BrikoLog.Write(message: $"[Briko] placeItem: load failed asset_path={asset_path} (skipped)");
-                return;
+                return false;
             }
 
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
@@ -130,6 +134,7 @@ namespace Briko.Editor {
             instance.transform.position = new Vector3(snapped[0], snapped[1], snapped[2]);
             instance.transform.rotation = Quaternion.Euler(0f, item.rotation_y, 0f);
             BrikoLog.Write(message: $"[Briko] placeItem: placed {prefab_name} at ({snapped[0]}, {snapped[1]}, {snapped[2]}) rotation_y={item.rotation_y}");
+            return true;
         }
 
         /// <summary>

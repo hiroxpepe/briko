@@ -54,12 +54,18 @@ namespace Briko.Editor.Model {
         /// <summary>Block obstacles on top of grounds.</summary>
         public List<Item> blocks { get; set; } = new();
 
+        /// <summary>Walls. A hand does not climb them.</summary>
+        public List<Item> walls { get; set; } = new();
+
+        /// <summary>Posts that keep something up, made of the part with the name Pillar.</summary>
+        public List<Item> posts { get; set; } = new();
+
         /// <summary>Trigger zones (volumetric markers) for Germio integration.</summary>
         public List<Zone> zones { get; set; } = new();
     }
 
     /// <summary>
-    /// Single prefab placement (ground tile or block obstacle).
+    /// Single prefab placement (ground tile, block obstacle, wall or pillar).
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     [Serializable]

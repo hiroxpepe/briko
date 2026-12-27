@@ -624,6 +624,8 @@ graph TB
 | ---------------- | ------------------ | ------------------------------ | ---------------- |
 | Ground container | `grounds_<floor>`  | `grounds_1f`, `grounds_2f`     | Ground parts     |
 | Block container  | `blocks_<variant>` | `blocks_plain`, `blocks_basic` | Block parts      |
+| Wall container   | `walls_<floor>`    | `walls_1f`, `walls_2f`         | Wall parts       |
+| Post container   | `posts_<floor>`    | `posts_1f`, `posts_2f`         | `Pillar` parts   |
 | Zone mark        | `vol_<identifier>` | `vol_spawn`, `vol_boss_start`  | Empty GameObject |
 
 ### 6.4 Floor Inference for Blocks
@@ -728,6 +730,8 @@ graph TB
 | `floor`   | string       | yes        | Floor identifier (`"1f"`, `"2f"`, and so on.) |
 | `grounds` | list of Item | not needed | Ground tile places                            |
 | `blocks`  | list of Item | not needed | Block places                                  |
+| `walls`   | list of Item | not needed | Wall places                                   |
+| `posts`   | list of Item | not needed | `Pillar` places                               |
 | `zones`   | list of Zone | not needed | Trigger zone marks                            |
 
 #### Item
@@ -823,6 +827,8 @@ classDiagram
         +string floor
         +List~Item~ grounds
         +List~Item~ blocks
+        +List~Item~ walls
+        +List~Item~ posts
         +List~Zone~ zones
     }
 
@@ -841,6 +847,8 @@ classDiagram
     Root "1" --> "1..*" Platform : platforms
     Platform "1" --> "0..*" Item : grounds
     Platform "1" --> "0..*" Item : blocks
+    Platform "1" --> "0..*" Item : walls
+    Platform "1" --> "0..*" Item : posts
     Platform "1" --> "0..*" Zone : zones
 ```
 

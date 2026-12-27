@@ -28,7 +28,6 @@ namespace Briko.Editor {
         const float ROTATION_WARN_THRESHOLD = 1.0f;
         const float FLOOR_2F_Y_THRESHOLD = 3.0f;
         const string ZONE_PATTERN = @"^vol_[a-z0-9_]+$";
-        const string GROUNDS_PREFIX = "grounds_";
         const string BLOCKS_PREFIX = "blocks_";
         const string PLATFORM_NAME = "Platform";
         const string ENTITY_NAME = "Entity";
@@ -95,7 +94,7 @@ namespace Briko.Editor {
         }
 
         /// <summary>
-        /// Iterates the children of the Platform GameObject and collects grounds and blocks.
+        /// Iterates the children of the Platform GameObject and collects grounds, blocks, walls and posts.
         /// </summary>
         /// <author>h.adachi (STUDIO MeowToon)</author>
         static void collectPlatformChildren(
@@ -104,12 +103,11 @@ namespace Briko.Editor {
 
             foreach (Transform child in platform_root.transform) {
                 string child_name = child.name;
-                if (child_name.StartsWith(GROUNDS_PREFIX)) {
-                    string floor = child_name.Substring(GROUNDS_PREFIX.Length);
+                if (PartContainers.Read(name: child_name) is (string prefix, string floor)) {
                     Platform platform = getOrCreatePlatform(
                         platform_map: platform_map,
                         floor: floor);
-                    collectItems(parent: child, items: platform.grounds);
+                    collectItems(parent: child, items: PartContainers.ListOf(platform: platform, prefix: prefix));
                 } else if (child_name.StartsWith(BLOCKS_PREFIX)) {
                     collectBlockItems(parent: child, platform_map: platform_map);
                 }

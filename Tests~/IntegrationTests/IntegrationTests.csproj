@@ -30,6 +30,7 @@
     <Compile Include="..\..\Editor\Internal\FloorDetector.cs" />
     <Compile Include="..\..\Editor\Internal\GridSnapper.cs" />
     <Compile Include="..\..\Editor\Internal\PrefabNameParser.cs" />
+    <Compile Include="..\..\Editor\Internal\PartContainers.cs" />
   </ItemGroup>
 
   <!-- the integration tests -->
